@@ -6,6 +6,14 @@ import '../../models/product.dart';
 import '../../services/category_service.dart';
 import '../../services/cloudinary_service.dart';
 import '../../services/product_service.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/gradient_app_bar.dart';
+
+const _bg = Color(0xFFF7F7FF);
+const _field = Color(0xFFF4F5FC);
+const _chipBg = Color(0xFFE9EAF8);
+const _muted = Color(0xFF4A5170);
+const _accent = Color(0xFF7C5CE0);
 
 class AddProductScreen extends StatefulWidget {
   /// If a product is passed, the screen works as "Edit Product".
@@ -121,33 +129,152 @@ class _AddProductScreenState extends State<AddProductScreen> {
     }
   }
 
+  // ---------- Styling helpers ----------
+
+  InputDecoration _dec(String label,
+      {String? hint, String? helper}) {
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: c == Colors.transparent
+              ? BorderSide.none
+              : BorderSide(color: c, width: w),
+        );
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      helperText: helper,
+      filled: true,
+      fillColor: _field,
+      labelStyle: const TextStyle(color: _muted),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: border(Colors.transparent),
+      enabledBorder: border(Colors.transparent),
+      focusedBorder: border(_accent, 1.5),
+      errorBorder: border(const Color(0xFFD64545)),
+      focusedErrorBorder: border(const Color(0xFFD64545), 1.5),
+    );
+  }
+
+  Widget _card({
+    required String title,
+    required Widget child,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.navy.withValues(alpha: 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.navy)),
+          const SizedBox(height: 14),
+          child,
+        ],
+      ),
+    );
+  }
+
+  // ---------- Parts ----------
+
   Widget _imageBox() {
     final existing = widget.product?.imageUrl ?? '';
+    Widget? photo;
     if (_image != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.file(_image!, fit: BoxFit.cover, width: double.infinity),
+      photo = Image.file(_image!, fit: BoxFit.cover, width: double.infinity);
+    } else if (existing.isNotEmpty) {
+      photo = Image.network(
+        existing,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        errorBuilder: (_, _, _) =>
+            const Center(child: Icon(Icons.image_not_supported, size: 40)),
       );
     }
-    if (existing.isNotEmpty) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.network(
-          existing,
-          fit: BoxFit.cover,
-          width: double.infinity,
-          errorBuilder: (_, _, _) =>
-              const Center(child: Icon(Icons.image_not_supported, size: 40)),
+
+    return GestureDetector(
+      onTap: _pickImage,
+      child: Container(
+        height: 220,
+        width: double.infinity,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: _field,
+          borderRadius: BorderRadius.circular(18),
+          border: photo == null
+              ? Border.all(color: _accent.withValues(alpha: 0.35), width: 1.5)
+              : null,
         ),
-      );
-    }
-    return const Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(Icons.add_a_photo, size: 40),
-        SizedBox(height: 8),
-        Text('Tap to select an image'),
-      ],
+        child: photo == null
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: _accent.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.add_a_photo_outlined,
+                        size: 30, color: _accent),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('Tap to select an image',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700, color: AppTheme.navy)),
+                  const SizedBox(height: 2),
+                  const Text('JPG or PNG from your gallery',
+                      style: TextStyle(fontSize: 12, color: _muted)),
+                ],
+              )
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  photo,
+                  Positioned(
+                    right: 12,
+                    bottom: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Change photo',
+                              style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.navy)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 
@@ -163,8 +290,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
         }
         return DropdownButtonFormField<String>(
           initialValue: _category,
-          decoration: const InputDecoration(
-              labelText: 'Category', border: OutlineInputBorder()),
+          decoration: _dec('Category'),
+          borderRadius: BorderRadius.circular(16),
           items: names
               .map((c) => DropdownMenuItem(value: c, child: Text(c)))
               .toList(),
@@ -175,126 +302,166 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
+  Widget _sizeChips() {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: _allSizes.map((s) {
+        final selected = _sizes.contains(s);
+        return FilterChip(
+          label: Text(s),
+          selected: selected,
+          showCheckmark: false,
+          backgroundColor: _chipBg,
+          selectedColor: AppTheme.navy,
+          side: BorderSide.none,
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          labelStyle: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: selected ? Colors.white : AppTheme.navy,
+          ),
+          onSelected: (sel) => setState(() {
+            sel ? _sizes.add(s) : _sizes.remove(s);
+          }),
+        );
+      }).toList(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? 'Edit Product' : 'Add Product')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light
+          .copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        backgroundColor: _bg,
+        appBar: GradientAppBar(
+          title: _isEdit ? 'Edit Product' : 'Add Product',
+          subtitle: _isEdit
+              ? 'Update the details of this product'
+              : 'Fill in the details of the new product',
+        ),
+        body: Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
             children: [
-              GestureDetector(
-                onTap: _pickImage,
-                child: Container(
-                  height: 200,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: _imageBox(),
-                ),
+              _card(
+                title: 'Product Photo',
+                child: _imageBox(),
               ),
-              if (_isEdit)
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: Text('Tap the image to change it',
-                      style: TextStyle(fontSize: 12)),
-                ),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _nameCtrl,
-                decoration: const InputDecoration(
-                    labelText: 'Product Name', border: OutlineInputBorder()),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Please enter the product name'
-                    : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _descCtrl,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                    labelText: 'Description', border: OutlineInputBorder()),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Please enter a description'
-                    : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _priceCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                    labelText: 'Price (₱)', border: OutlineInputBorder()),
-                validator: (v) {
-                  final n = double.tryParse((v ?? '').trim());
-                  if (n == null || n <= 0) return 'Please enter a valid price';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              _categoryField(),
-              if (!_isEdit) ...[
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _stockCtrl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(
-                    labelText: 'Initial Stock',
-                    helperText: 'You can change this later in Inventory',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (v) => int.tryParse((v ?? '').trim()) == null
-                      ? 'Please enter the stock (0 or more)'
-                      : null,
+              _card(
+                title: 'Product Details',
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _nameCtrl,
+                      decoration:
+                          _dec('Product Name'),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? 'Please enter the product name'
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _descCtrl,
+                      maxLines: 3,
+                      decoration: _dec('Description'),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? 'Please enter a description'
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _priceCtrl,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: _dec('Price (₱)'),
+                      validator: (v) {
+                        final n = double.tryParse((v ?? '').trim());
+                        if (n == null || n <= 0) {
+                          return 'Please enter a valid price';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _categoryField(),
+                    if (!_isEdit) ...[
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _stockCtrl,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
+                        decoration: _dec(
+                          'Initial Stock',
+                          helper: 'You can change this later in Inventory',
+                        ),
+                        validator: (v) => int.tryParse((v ?? '').trim()) == null
+                            ? 'Please enter the stock (0 or more)'
+                            : null,
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
               const SizedBox(height: 16),
-              const Text('Available Sizes'),
-              Wrap(
-                spacing: 8,
-                children: _allSizes
-                    .map((s) => FilterChip(
-                          label: Text(s),
-                          selected: _sizes.contains(s),
-                          onSelected: (sel) => setState(() {
-                            sel ? _sizes.add(s) : _sizes.remove(s);
-                          }),
-                        ))
-                    .toList(),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _colorsCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Colors (comma-separated)',
-                  hintText: 'Black, White, Navy',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Please enter at least one color'
-                    : null,
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          height: 22,
-                          width: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(_isEdit ? 'Save Changes' : 'Save Product'),
+              _card(
+                title: 'Sizes and Colors',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Available Sizes',
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: _muted)),
+                    const SizedBox(height: 8),
+                    _sizeChips(),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _colorsCtrl,
+                      decoration: _dec(
+                        'Colors (comma-separated)',
+                        hint: 'Black, White, Navy',
+                      ),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? 'Please enter at least one color'
+                          : null,
+                    ),
+                  ],
                 ),
               ),
             ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: ElevatedButton(
+              onPressed: _saving ? null : _save,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.navy,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: AppTheme.navy.withValues(alpha: 0.5),
+                elevation: 0,
+                minimumSize: const Size.fromHeight(54),
+                shape: const StadiumBorder(),
+                textStyle:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+              child: _saving
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white))
+                  : Text(_isEdit ? 'Save Changes' : 'Save Product'),
+            ),
           ),
         ),
       ),

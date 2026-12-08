@@ -4,6 +4,10 @@ import 'package:flutter/services.dart';
 import '../../models/product.dart';
 import '../../services/product_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/gradient_app_bar.dart';
+
+/// A product with this many pieces left (or fewer) is shown as low on stock.
+const _lowStockLimit = 5;
 
 class InventoryScreen extends StatelessWidget {
   const InventoryScreen({super.key});
@@ -29,7 +33,10 @@ class InventoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Inventory')),
+      appBar: const GradientAppBar(
+        title: 'Inventory',
+        subtitle: 'Track and update your stock',
+      ),
       body: StreamBuilder<List<Product>>(
         stream: ProductService().productsStream(),
         builder: (context, snap) {
@@ -41,68 +48,102 @@ class InventoryScreen extends StatelessWidget {
           }
           final products = snap.data!;
           if (products.isEmpty) {
-            return const Center(child: Text('No products yet.'));
+            return const Center(
+              child: Text('No products yet.',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600, color: AppTheme.muted)),
+            );
           }
           return ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(
+                16, 18, 16, 24 + MediaQuery.of(context).padding.bottom),
             itemCount: products.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, i) {
               final p = products[i];
               final out = p.stock <= 0;
+              final low = !out && p.stock <= _lowStockLimit;
+              final tone = out
+                  ? AppTheme.danger
+                  : low
+                      ? const Color(0xFFE08A1E)
+                      : const Color(0xFF2E9E5B);
+              final label = out
+                  ? 'Out of stock'
+                  : low
+                      ? 'Low stock: ${p.stock}'
+                      : 'In stock: ${p.stock}';
+
               return Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
+                padding: const EdgeInsets.all(12),
+                decoration: AppTheme.cardDecoration(20),
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(14),
                       child: Container(
-                        width: 60,
-                        height: 60,
+                        width: 68,
+                        height: 68,
                         color: AppTheme.softBlue,
                         child: CachedNetworkImage(
                           imageUrl: p.imageUrl,
                           fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
                           errorWidget: (_, _, _) =>
                               const Icon(Icons.image_not_supported),
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
+                    // Buong lapad na ang pangalan; nasa ilalim ang stock at button.
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             p.name,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                                fontSize: 14.5,
+                                height: 1.2,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.navy),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            out ? 'Out of stock' : 'Stock: ${p.stock}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: out ? Colors.redAccent : Colors.grey.shade700,
-                            ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: tone.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(label,
+                                    style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: tone)),
+                              ),
+                              const Spacer(),
+                              ElevatedButton(
+                                onPressed: () => _update(context, p),
+                                style: ElevatedButton.styleFrom(
+                                  // The app theme makes buttons full width, so override it here.
+                                  minimumSize: const Size(0, 34),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14),
+                                  textStyle: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700),
+                                ),
+                                child: const Text('Update'),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () => _update(context, p),
-                      style: ElevatedButton.styleFrom(
-                        // The app theme makes buttons full width, so override it here.
-                        minimumSize: const Size(0, 36),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                      ),
-                      child: const Text('Update'),
                     ),
                   ],
                 ),

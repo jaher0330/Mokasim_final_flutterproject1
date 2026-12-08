@@ -5,11 +5,13 @@ class AppTheme {
   static const navy = Color(0xFF1B2A4A);
   static const accent = Color(0xFF7C5CE0);
   static const softBlue = Color(0xFFE8ECF6);
-  static const bg = Color(0xFFF4F5FC);
+
+  /// Pareho ng `_pageBg` sa Home para walang pagkakaiba ng background.
+  static const bg = Color(0xFFF7F7FF);
   static const muted = Color(0xFF6B7192);
   static const danger = Color(0xFFE53935);
 
-  /// Navy -> purple gradient (pareho sa "New Season" banner ng Home).
+  /// Navy -> purple gradient (banner at header ng buong app).
   static const headerGradient = LinearGradient(
     colors: [navy, Color(0xFF4A3FA0), accent],
     begin: Alignment.topLeft,

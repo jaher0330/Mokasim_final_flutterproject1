@@ -7,6 +7,7 @@ import 'providers/cart_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'services/auth_service.dart';
+import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,10 +30,8 @@ class StyleNestApp extends StatelessWidget {
     return MaterialApp(
       title: 'StyleNest Clothing',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6C4AB6)),
-        useMaterial3: true,
-      ),
+      // Ito ang dating kulang: ginagamit na ngayon ang StyleNest theme.
+      theme: AppTheme.light,
       home: const AuthGate(),
     );
   }

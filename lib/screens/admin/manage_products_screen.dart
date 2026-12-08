@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/product.dart';
 import '../../services/product_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/gradient_app_bar.dart';
 import 'add_product_screen.dart';
 
 class ManageProductsScreen extends StatelessWidget {
@@ -41,23 +42,16 @@ class ManageProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Products'),
+      appBar: GradientAppBar(
+        title: 'Products',
+        subtitle: 'Manage your catalog',
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Product'),
-              style: ElevatedButton.styleFrom(
-                // The app theme makes buttons full width, so override it here.
-                minimumSize: const Size(0, 38),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-              ),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AddProductScreen()),
-              ),
+          HeaderActionButton(
+            label: 'Add Product',
+            icon: Icons.add_rounded,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddProductScreen()),
             ),
           ),
         ],
@@ -73,32 +67,34 @@ class ManageProductsScreen extends StatelessWidget {
           }
           final products = snap.data!;
           if (products.isEmpty) {
-            return const Center(child: Text('No products yet.'));
+            return const Center(
+              child: Text('No products yet.',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600, color: AppTheme.muted)),
+            );
           }
           return ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(
+                16, 18, 16, 24 + MediaQuery.of(context).padding.bottom),
             itemCount: products.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, i) {
               final p = products[i];
               return Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
+                padding: const EdgeInsets.all(12),
+                decoration: AppTheme.cardDecoration(20),
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(14),
                       child: Container(
-                        width: 60,
-                        height: 60,
+                        width: 68,
+                        height: 68,
                         color: AppTheme.softBlue,
                         child: CachedNetworkImage(
                           imageUrl: p.imageUrl,
                           fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
                           errorWidget: (_, _, _) =>
                               const Icon(Icons.image_not_supported),
                         ),
@@ -113,37 +109,54 @@ class ManageProductsScreen extends StatelessWidget {
                             p.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.navy),
                           ),
-                          const SizedBox(height: 2),
-                          Text(p.category,
-                              style: TextStyle(
-                                  fontSize: 12, color: Colors.grey.shade600)),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 9, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppTheme.softBlue,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(p.category,
+                                style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.navy)),
+                          ),
+                          const SizedBox(height: 4),
                           Text(
                             '\u20B1${p.price.toStringAsFixed(0)}',
                             style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.navy,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.accent,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
+                    const SizedBox(width: 6),
+                    _RoundAction(
                       tooltip: 'Edit',
-                      icon: const Icon(Icons.edit_outlined, color: AppTheme.navy),
-                      onPressed: () => Navigator.push(
+                      icon: Icons.edit_outlined,
+                      color: AppTheme.navy,
+                      onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
                             builder: (_) => AddProductScreen(product: p)),
                       ),
                     ),
-                    IconButton(
+                    const SizedBox(width: 8),
+                    _RoundAction(
                       tooltip: 'Delete',
-                      icon: const Icon(Icons.delete_outline,
-                          color: Colors.redAccent),
-                      onPressed: () => _confirmDelete(context, p),
+                      icon: Icons.delete_outline_rounded,
+                      color: AppTheme.danger,
+                      onTap: () => _confirmDelete(context, p),
                     ),
                   ],
                 ),
@@ -151,6 +164,40 @@ class ManageProductsScreen extends StatelessWidget {
             },
           );
         },
+      ),
+    );
+  }
+}
+
+/// Maliit na bilog na button (edit / delete) na may light na background.
+class _RoundAction extends StatelessWidget {
+  final String tooltip;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  const _RoundAction({
+    required this.tooltip,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: color.withValues(alpha: 0.10),
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 38,
+            height: 38,
+            child: Icon(icon, size: 20, color: color),
+          ),
+        ),
       ),
     );
   }

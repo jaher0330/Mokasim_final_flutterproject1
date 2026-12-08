@@ -1,8 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../models/product.dart';
 import '../../services/category_service.dart';
 import '../../services/product_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/gradient_app_bar.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -79,21 +81,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Categories'),
+      appBar: GradientAppBar(
+        title: 'Categories',
+        subtitle: 'Organize your catalog',
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Category'),
-              onPressed: _add,
-              style: ElevatedButton.styleFrom(
-                // The app theme makes buttons full width, so override it here.
-                minimumSize: const Size(0, 38),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-              ),
-            ),
+          HeaderActionButton(
+            label: 'Add Category',
+            icon: Icons.add_rounded,
+            onPressed: _add,
           ),
         ],
       ),
@@ -115,49 +110,78 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             builder: (context, productSnap) {
               final products = productSnap.data ?? const <Product>[];
               return ListView.separated(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.fromLTRB(
+                    16, 18, 16, 24 + MediaQuery.of(context).padding.bottom),
                 itemCount: categories.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (_, i) {
                   final c = categories[i];
-                  final count =
-                      products.where((p) => p.category == c.name).length;
+                  final inCat =
+                      products.where((p) => p.category == c.name).toList();
+                  final count = inCat.length;
+                  // Actual na photo ng unang product sa category.
+                  final photo = inCat
+                      .map((p) => p.imageUrl)
+                      .firstWhere((u) => u.isNotEmpty, orElse: () => '');
                   return Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
+                    padding: const EdgeInsets.all(12),
+                    decoration: AppTheme.cardDecoration(20),
                     child: Row(
                       children: [
-                        const CircleAvatar(
-                          backgroundColor: AppTheme.softBlue,
-                          child: Icon(Icons.category_outlined,
-                              color: AppTheme.navy),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            width: 58,
+                            height: 58,
+                            alignment: Alignment.center,
+                            color: AppTheme.softBlue,
+                            child: photo.isNotEmpty
+                                ? CachedNetworkImage(
+                                    imageUrl: photo,
+                                    width: 58,
+                                    height: 58,
+                                    fit: BoxFit.cover,
+                                    alignment: Alignment.topCenter,
+                                    errorWidget: (_, _, _) => _letter(c.name),
+                                  )
+                                : _letter(c.name),
+                          ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(c.name,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w600)),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppTheme.navy)),
+                              const SizedBox(height: 2),
                               Text(
                                 count == 1 ? '1 product' : '$count products',
-                                style: TextStyle(
-                                    fontSize: 12, color: Colors.grey.shade600),
+                                style: const TextStyle(
+                                    fontSize: 12.5, color: AppTheme.muted),
                               ),
                             ],
                           ),
                         ),
-                        IconButton(
-                          tooltip: 'Delete',
-                          icon: const Icon(Icons.delete_outline,
-                              color: Colors.redAccent),
-                          onPressed: () => _delete(c),
+                        Tooltip(
+                          message: 'Delete',
+                          child: Material(
+                            color: AppTheme.danger.withValues(alpha: 0.10),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              onTap: () => _delete(c),
+                              customBorder: const CircleBorder(),
+                              child: const SizedBox(
+                                width: 40,
+                                height: 40,
+                                child: Icon(Icons.delete_outline_rounded,
+                                    size: 21, color: AppTheme.danger),
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -170,6 +194,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       ),
     );
   }
+
+  Widget _letter(String name) => Text(
+        name.isEmpty ? '?' : name[0].toUpperCase(),
+        style: const TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          color: AppTheme.navy,
+        ),
+      );
 }
 
 /// Dialog for typing a new category name. A StatefulWidget so the text

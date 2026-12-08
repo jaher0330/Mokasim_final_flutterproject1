@@ -13,6 +13,7 @@ import '../../services/product_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/order_ui.dart';
+import '../../widgets/page_header.dart';
 import '../admin/admin_dashboard_screen.dart';
 import '../cart/cart_screen.dart';
 import '../delivery/delivery_home_screen.dart';
@@ -32,19 +33,6 @@ const _red = Color(0xFFD64545);
 /// The "Get 10% OFF" banner is only a design for now (no discount logic yet),
 /// so it is hidden. Set this to true to show it.
 const _showPromoBanner = false;
-
-// Icons for the well-known categories; new ones get a default icon.
-const _categoryIcons = <String, IconData>{
-  'Shirts': Icons.checkroom,
-  'Pants': Icons.straighten,
-  'Dresses': Icons.woman,
-  'Hoodies': Icons.dry_cleaning,
-  'Women': Icons.woman,
-  'Men': Icons.man,
-  'Shoes': Icons.directions_walk,
-  'Accessories': Icons.watch_outlined,
-  'Bags': Icons.shopping_bag_outlined,
-};
 
 /// Each category card gets its own soft color.
 const _tileColors = <Color>[
@@ -152,20 +140,61 @@ class _CustomerShellState extends State<_CustomerShell> {
 
   PreferredSizeWidget _homeAppBar() {
     return AppBar(
-      backgroundColor: _pageBg,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
+      foregroundColor: Colors.white,
+      iconTheme: const IconThemeData(color: Colors.white),
+      systemOverlayStyle: SystemUiOverlayStyle.light,
       scrolledUnderElevation: 0,
       elevation: 0,
       toolbarHeight: 66,
       centerTitle: false,
       titleSpacing: 4,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+      ),
+      // Navy -> purple gradient, kapareho ng ibang tab.
+      flexibleSpace: Stack(
+        children: [
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: AppTheme.headerGradient),
+            ),
+          ),
+          Positioned(
+            right: -40,
+            top: -50,
+            child: Container(
+              width: 170,
+              height: 170,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 70,
+            bottom: -60,
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+          ),
+        ],
+      ),
       title: const FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.checkroom, color: AppTheme.navy, size: 34),
+            Icon(Icons.checkroom, color: Colors.white, size: 34),
             SizedBox(width: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +203,7 @@ class _CustomerShellState extends State<_CustomerShell> {
                 Text(
                   'StyleNest',
                   style: TextStyle(
-                    color: AppTheme.navy,
+                    color: Colors.white,
                     fontSize: 21,
                     fontWeight: FontWeight.w800,
                     height: 1.1,
@@ -182,7 +211,7 @@ class _CustomerShellState extends State<_CustomerShell> {
                 ),
                 Text(
                   'Find Your Style. Feel at Home.',
-                  style: TextStyle(color: _muted, fontSize: 9.5),
+                  style: TextStyle(color: Colors.white70, fontSize: 9.5),
                 ),
               ],
             ),
@@ -198,7 +227,7 @@ class _CustomerShellState extends State<_CustomerShell> {
               isLabelVisible: cart.itemCount > 0,
               label: Text('${cart.itemCount}'),
               child: const Icon(Icons.shopping_cart_outlined,
-                  color: AppTheme.navy, size: 26),
+                  color: Colors.white, size: 26),
             ),
             onPressed: () => _select(3),
           ),
@@ -207,14 +236,14 @@ class _CustomerShellState extends State<_CustomerShell> {
           tooltip: 'Wishlist',
           visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.favorite_border_rounded,
-              color: AppTheme.navy, size: 26),
+              color: Colors.white, size: 26),
           onPressed: () => _select(2),
         ),
         IconButton(
           tooltip: 'My Orders',
           visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.receipt_long_outlined,
-              color: AppTheme.navy, size: 26),
+              color: Colors.white, size: 26),
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const OrderHistoryScreen()),
@@ -222,6 +251,13 @@ class _CustomerShellState extends State<_CustomerShell> {
         ),
         const SizedBox(width: 4),
       ],
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(72),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 18),
+          child: _HomeSearchField(),
+        ),
+      ),
     );
   }
 
@@ -276,7 +312,7 @@ class _CustomerShellState extends State<_CustomerShell> {
         children: [
           DrawerHeader(
             margin: EdgeInsets.zero,
-            decoration: const BoxDecoration(color: AppTheme.navy),
+            decoration: const BoxDecoration(gradient: AppTheme.headerGradient),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
@@ -329,6 +365,47 @@ class _CustomerShellState extends State<_CustomerShell> {
   }
 }
 
+/// Read-only na search bar sa app bar: pagpindot, bubukas ang catalog.
+class _HomeSearchField extends StatelessWidget {
+  const _HomeSearchField();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: TextField(
+        readOnly: true,
+        onTap: () => _openCatalog(context),
+        decoration: InputDecoration(
+          hintText: 'Search for clothes...',
+          hintStyle: TextStyle(color: Colors.grey.shade500),
+          prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.navy),
+          suffixIcon: IconButton(
+            tooltip: 'Filter',
+            icon: const Icon(Icons.tune_rounded, color: AppTheme.navy),
+            onPressed: () => _openCatalog(context),
+          ),
+          filled: false,
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+        ),
+      ),
+    );
+  }
+}
+
 /// Opens the full catalog, optionally pre-filtered by category.
 void _openCatalog(BuildContext context, [String category = 'All']) {
   Navigator.push(
@@ -344,8 +421,50 @@ class _CatalogPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Gradient header na may back button, kapareho ng Home at ibang tab.
       appBar: AppBar(
-        title: Text(category == 'All' ? 'All Products' : category),
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: Colors.white),
+        systemOverlayStyle: SystemUiOverlayStyle.light,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 68,
+        centerTitle: false,
+        clipBehavior: Clip.antiAlias,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        ),
+        flexibleSpace: Stack(
+          children: [
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: AppTheme.headerGradient),
+              ),
+            ),
+            Positioned(
+              right: -40,
+              top: -50,
+              child: Container(
+                width: 160,
+                height: 160,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+              ),
+            ),
+          ],
+        ),
+        title: Text(
+          category == 'All' ? 'All Products' : category,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
       body: CatalogView(initialCategory: category),
     );
@@ -376,41 +495,31 @@ class _CategoriesTabState extends State<_CategoriesTab> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark
-          .copyWith(statusBarColor: Colors.transparent),
-      child: Scaffold(
-        backgroundColor: _pageBg,
-        body: AppBackground(
-          child: SafeArea(
-            bottom: false,
-            child: StreamBuilder<List<String>>(
-              stream: _names,
-              builder: (context, catSnap) {
-                final names = catSnap.data ?? CategoryService.defaults;
-                return StreamBuilder<List<Product>>(
-                  stream: _products,
-                  builder: (context, prodSnap) {
-                    final products = prodSnap.data ?? const <Product>[];
-                    final cats = <_CatInfo>[
-                      for (final n in names)
-                        () {
-                          final inCat =
-                              products.where((p) => p.category == n).toList();
-                          final photo = inCat
-                              .map((p) => p.imageUrl)
-                              .firstWhere((u) => u.isNotEmpty,
-                                  orElse: () => '');
-                          return _CatInfo(n, inCat.length, photo);
-                        }(),
-                    ];
-                    return _body(cats, products.length);
-                  },
-                );
-              },
-            ),
-          ),
-        ),
+    return Scaffold(
+      backgroundColor: _pageBg,
+      body: StreamBuilder<List<String>>(
+        stream: _names,
+        builder: (context, catSnap) {
+          final names = catSnap.data ?? CategoryService.defaults;
+          return StreamBuilder<List<Product>>(
+            stream: _products,
+            builder: (context, prodSnap) {
+              final products = prodSnap.data ?? const <Product>[];
+              final cats = <_CatInfo>[
+                for (final n in names)
+                  () {
+                    final inCat =
+                        products.where((p) => p.category == n).toList();
+                    final photo = inCat
+                        .map((p) => p.imageUrl)
+                        .firstWhere((u) => u.isNotEmpty, orElse: () => '');
+                    return _CatInfo(n, inCat.length, photo);
+                  }(),
+              ];
+              return _body(cats, products.length);
+            },
+          );
+        },
       ),
     );
   }
@@ -421,36 +530,16 @@ class _CategoriesTabState extends State<_CategoriesTab> {
         '  \u2022  $total ${total == 1 ? 'product' : 'products'}';
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Categories',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.navy,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                summary,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: _muted,
-                ),
-              ),
-            ],
-          ),
+        // Gradient header na pareho ng Cart, Favorites, at Profile.
+        PageHeader(
+          title: 'Categories',
+          subtitle: summary,
+          icon: Icons.grid_view_rounded,
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
             children: [
               FadeSlideIn(
                 index: 0,
@@ -494,7 +583,7 @@ class _CategoriesTabState extends State<_CategoriesTab> {
   }
 }
 
-/// Wide navy card at the top that opens the whole catalog.
+/// Wide card sa taas na nagbubukas ng buong catalog (navy -> purple na).
 class _AllProductsCard extends StatelessWidget {
   final int count;
   final VoidCallback onTap;
@@ -519,13 +608,7 @@ class _AllProductsCard extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: Ink(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0F1F52), Color(0xFF3A55A8)],
-              ),
-            ),
+            decoration: const BoxDecoration(gradient: AppTheme.headerGradient),
             child: InkWell(
               onTap: onTap,
               child: Stack(
@@ -538,7 +621,7 @@ class _AllProductsCard extends StatelessWidget {
                       height: 130,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.07),
+                        color: Colors.white.withValues(alpha: 0.08),
                       ),
                     ),
                   ),
@@ -562,7 +645,7 @@ class _AllProductsCard extends StatelessWidget {
                           width: 54,
                           height: 54,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
+                            color: Colors.white.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(17),
                           ),
                           child: const Icon(Icons.apps_rounded,
@@ -647,9 +730,11 @@ class _CategoryTile extends StatelessWidget {
     final radius = BorderRadius.circular(22);
     final empty = info.count == 0;
     final pillColor = empty ? Colors.grey.shade600 : color;
+    final hasImage = info.imageUrl.isNotEmpty;
+    final initial = info.name.isEmpty ? '?' : info.name[0].toUpperCase();
 
     return Container(
-      decoration: orderCardDeco(),
+      decoration: AppTheme.cardDecoration(22),
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -662,41 +747,44 @@ class _CategoryTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: empty ? 0.08 : 0.14),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(
-                        _categoryIcons[info.name] ?? Icons.category_outlined,
-                        color: empty ? color.withValues(alpha: 0.5) : color,
-                        size: 26,
-                      ),
+                // Maliit na actual na photo ng product (walang icon na).
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      alignment: Alignment.center,
+                      color: color.withValues(alpha: empty ? 0.08 : 0.12),
+                      child: hasImage
+                          ? CachedNetworkImage(
+                              imageUrl: info.imageUrl,
+                              width: 64,
+                              height: 64,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                              placeholder: (_, _) => const SizedBox.shrink(),
+                              errorWidget: (_, _, _) => Text(
+                                initial,
+                                style: TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w800,
+                                  color: color,
+                                ),
+                              ),
+                            )
+                          // Wala pang product: simpleng letra lang.
+                          : Text(
+                              initial,
+                              style: TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                                color: color.withValues(alpha: 0.6),
+                              ),
+                            ),
                     ),
-                    const Spacer(),
-                    if (info.imageUrl.isNotEmpty)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          width: 54,
-                          height: 54,
-                          color: _lavender,
-                          child: CachedNetworkImage(
-                            imageUrl: info.imageUrl,
-                            fit: BoxFit.cover,
-                            alignment: Alignment.topCenter,
-                            errorWidget: (_, _, _) => const Icon(
-                                Icons.image_not_supported_outlined,
-                                size: 20),
-                          ),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -739,7 +827,7 @@ class _CategoryTile extends StatelessWidget {
                           width: 28,
                           height: 28,
                           decoration: const BoxDecoration(
-                            color: Color(0xFFF1F2FA),
+                            color: AppTheme.softBlue,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.chevron_right_rounded,
@@ -777,6 +865,8 @@ class _HomeDashboardState extends State<_HomeDashboard> {
   late final Stream<List<Product>> _stream = ProductService().productsStream();
   late final Stream<List<Product>> _bannerStream =
       ProductService().productsStream();
+  late final Stream<List<Product>> _photoStream =
+      ProductService().productsStream();
 
   /// How many products are shown under "Featured Products".
   static const _featuredLimit = 12;
@@ -792,10 +882,8 @@ class _HomeDashboardState extends State<_HomeDashboard> {
         ),
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
         children: [
-          _searchBar(context),
-          const SizedBox(height: 16),
           _banner(context),
           const SizedBox(height: 20),
           _categoryRow(context),
@@ -842,42 +930,6 @@ class _HomeDashboardState extends State<_HomeDashboard> {
     );
   }
 
-  Widget _searchBar(BuildContext context) {
-    // Read-only: tapping it opens the catalog, which has the real search.
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.navy.withValues(alpha: 0.07),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: TextField(
-        readOnly: true,
-        onTap: () => _openCatalog(context),
-        decoration: InputDecoration(
-          hintText: 'Search for clothes...',
-          hintStyle: TextStyle(color: Colors.grey.shade500),
-          prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.navy),
-          suffixIcon: IconButton(
-            tooltip: 'Filter',
-            icon: const Icon(Icons.tune_rounded, color: AppTheme.navy),
-            onPressed: () => _openCatalog(context),
-          ),
-          filled: false,
-          contentPadding: const EdgeInsets.symmetric(vertical: 15),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-        ),
-      ),
-    );
-  }
-
   Widget _banner(BuildContext context) {
     return StreamBuilder<List<Product>>(
       stream: _bannerStream,
@@ -901,25 +953,38 @@ class _HomeDashboardState extends State<_HomeDashboard> {
       builder: (context, snap) {
         final all = snap.data ?? CategoryService.defaults;
         final shown = all.take(5).toList();
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final name in shown)
-              Expanded(
-                child: _CategoryCircle(
-                  icon: _categoryIcons[name] ?? Icons.category_outlined,
-                  label: name,
-                  onTap: () => _openCatalog(context, name),
+        return StreamBuilder<List<Product>>(
+          stream: _photoStream,
+          builder: (context, prodSnap) {
+            final products = prodSnap.data ?? const <Product>[];
+            // Unang product na may photo sa category na iyon.
+            String photoOf(String name) => products
+                .where((p) => p.category == name && p.imageUrl.isNotEmpty)
+                .map((p) => p.imageUrl)
+                .firstWhere((_) => true, orElse: () => '');
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final name in shown)
+                  Expanded(
+                    child: _CategoryCircle(
+                      label: name,
+                      imageUrl: photoOf(name),
+                      fallback:
+                          name.isEmpty ? '?' : name[0].toUpperCase(),
+                      onTap: () => _openCatalog(context, name),
+                    ),
+                  ),
+                Expanded(
+                  child: _CategoryCircle(
+                    label: 'More',
+                    icon: Icons.apps_rounded,
+                    onTap: widget.onMoreCategories,
+                  ),
                 ),
-              ),
-            Expanded(
-              child: _CategoryCircle(
-                icon: Icons.apps_rounded,
-                label: 'More',
-                onTap: widget.onMoreCategories,
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         );
       },
     );
@@ -958,7 +1023,7 @@ class _HomeDashboardState extends State<_HomeDashboard> {
             crossAxisCount: 2,
             crossAxisSpacing: 12,
             mainAxisSpacing: 16,
-            childAspectRatio: 0.62,
+            childAspectRatio: 0.6,
           ),
           itemCount: products.length,
           itemBuilder: (_, i) => _FeaturedCard(product: products[i]),
@@ -969,17 +1034,28 @@ class _HomeDashboardState extends State<_HomeDashboard> {
 }
 
 class _CategoryCircle extends StatelessWidget {
-  final IconData icon;
   final String label;
+
+  /// Actual na photo ng product. Kapag wala, [fallback] ang ipapakita.
+  final String? imageUrl;
+
+  /// Letra na lalabas kapag walang photo.
+  final String fallback;
+
+  /// Icon na ipapakita imbes na photo (ginagamit lang ng "More").
+  final IconData? icon;
   final VoidCallback onTap;
   const _CategoryCircle({
-    required this.icon,
     required this.label,
     required this.onTap,
+    this.fallback = '',
+    this.imageUrl,
+    this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
+    final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
@@ -988,20 +1064,39 @@ class _CategoryCircle extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              width: 58,
-              height: 58,
+              width: 60,
+              height: 60,
+              padding: const EdgeInsets.all(2.5),
               decoration: BoxDecoration(
-                color: _lavender,
+                color: Colors.white,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.navy.withValues(alpha: 0.06),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+                    color: AppTheme.navy.withValues(alpha: 0.10),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: Icon(icon, color: AppTheme.navy, size: 27),
+              child: ClipOval(
+                child: Container(
+                  color: _lavender,
+                  alignment: Alignment.center,
+                  child: icon != null
+                      ? Icon(icon, color: AppTheme.navy, size: 27)
+                      : hasImage
+                      ? CachedNetworkImage(
+                          imageUrl: imageUrl!,
+                          width: 55,
+                          height: 55,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                          placeholder: (_, _) => const SizedBox.shrink(),
+                          errorWidget: (_, _, _) => _fallbackText(),
+                        )
+                      : _fallbackText(),
+                ),
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -1020,6 +1115,15 @@ class _CategoryCircle extends StatelessWidget {
       ),
     );
   }
+
+  Widget _fallbackText() => Text(
+        fallback,
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          color: AppTheme.navy,
+        ),
+      );
 }
 
 class _FeaturedCard extends StatelessWidget {
@@ -1048,84 +1152,96 @@ class _FeaturedCard extends StatelessWidget {
 
     final badge = _badge();
 
-    return InkWell(
-      onTap: open,
-      borderRadius: BorderRadius.circular(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
+    return Container(
+      decoration: AppTheme.cardDecoration(20),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: open,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: Container(
-                    color: _lavender,
-                    child: Hero(
-                      tag: 'product-${product.id}',
-                      child: CachedNetworkImage(
-                        imageUrl: product.imageUrl,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        placeholder: (_, _) => const Center(
-                            child: CircularProgressIndicator(strokeWidth: 2)),
-                        errorWidget: (_, _, _) => const Center(
-                            child: Icon(Icons.image_not_supported)),
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          color: _lavender,
+                          child: Hero(
+                            tag: 'product-${product.id}',
+                            child: CachedNetworkImage(
+                              imageUrl: product.imageUrl,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                              placeholder: (_, _) => const Center(
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2)),
+                              errorWidget: (_, _, _) => const Center(
+                                  child: Icon(Icons.image_not_supported)),
+                            ),
+                          ),
+                        ),
                       ),
+                      if (badge != null)
+                        Positioned(left: 8, top: 8, child: badge),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 36,
+                  child: Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.navy,
                     ),
                   ),
                 ),
-                if (badge != null) Positioned(left: 8, top: 8, child: badge),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '\u20B1${product.price.toStringAsFixed(0)}',
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.accent,
+                        ),
+                      ),
+                    ),
+                    // Opens details so the customer can pick a size first.
+                    Material(
+                      color: AppTheme.navy,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        onTap: open,
+                        customBorder: const CircleBorder(),
+                        child: const SizedBox(
+                          width: 38,
+                          height: 38,
+                          child: Icon(Icons.shopping_cart_outlined,
+                              color: Colors.white, size: 20),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 36,
-            child: Text(
-              product.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13.5,
-                height: 1.2,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.navy,
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '\u20B1${product.price.toStringAsFixed(0)}',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.navy,
-                  ),
-                ),
-              ),
-              // Opens details so the customer can pick a size first.
-              Material(
-                color: AppTheme.navy,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  onTap: open,
-                  customBorder: const CircleBorder(),
-                  child: const SizedBox(
-                    width: 38,
-                    height: 38,
-                    child: Icon(Icons.shopping_cart_outlined,
-                        color: Colors.white, size: 20),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1363,13 +1479,7 @@ class _HeroBannerState extends State<_HeroBanner> {
   /// Shown while there are no products with a photo yet.
   Widget _fallback() {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppTheme.navy, Color(0xFF3A4E7A)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
-      ),
+      decoration: const BoxDecoration(gradient: AppTheme.headerGradient),
       child: Stack(
         children: [
           const Positioned(
@@ -1405,7 +1515,7 @@ class _HeroBannerState extends State<_HeroBanner> {
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: [Color(0xF21B2240), Color(0xB31B2240), Color(0x001B2240)],
+              colors: [Color(0xF21B2A4A), Color(0xB34A3FA0), Color(0x007C5CE0)],
               stops: [0.0, 0.5, 0.85],
             ),
           ),

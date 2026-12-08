@@ -4,6 +4,7 @@ import '../../models/order_model.dart';
 import '../../services/order_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/format.dart';
+import '../../widgets/gradient_app_bar.dart';
 import '../../widgets/proof_photo.dart';
 import '../../widgets/status_badge.dart';
 
@@ -105,6 +106,10 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
       builder: (_) => _OrderSheet(order: order),
     );
   }
@@ -114,14 +119,29 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
     return DefaultTabController(
       length: _tabs.length,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Orders'),
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppTheme.navy,
-            indicatorColor: AppTheme.navy,
-            tabs: _tabs.map((t) => Tab(text: t)).toList(),
+        appBar: GradientAppBar(
+          title: 'Orders',
+          subtitle: 'Review, confirm and track orders',
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(58),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white70,
+                indicatorColor: Colors.white,
+                indicatorWeight: 3,
+                dividerColor: Colors.transparent,
+                labelStyle:
+                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                unselectedLabelStyle:
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                tabs: _tabs.map((t) => Tab(text: t)).toList(),
+              ),
+            ),
           ),
         ),
         body: StreamBuilder<List<AppOrder>>(
@@ -140,12 +160,31 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
                     ? all
                     : all.where((o) => o.status == tab).toList();
                 if (list.isEmpty) {
-                  return const Center(child: Text('No orders here.'));
+                  return const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircleAvatar(
+                          radius: 40,
+                          backgroundColor: AppTheme.softBlue,
+                          child: Icon(Icons.receipt_long_outlined,
+                              size: 36, color: AppTheme.navy),
+                        ),
+                        SizedBox(height: 14),
+                        Text('No orders here',
+                            style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.navy)),
+                      ],
+                    ),
+                  );
                 }
                 return ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.fromLTRB(
+                      16, 18, 16, 24 + MediaQuery.of(context).padding.bottom),
                   itemCount: list.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  separatorBuilder: (_, _) => const SizedBox(height: 14),
                   itemBuilder: (_, i) => _card(list[i]),
                 );
               }).toList(),
@@ -158,13 +197,10 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
 
   Widget _card(AppOrder order) {
     final pending = order.status == 'Pending';
+    final meta = TextStyle(fontSize: 12.5, color: Colors.grey.shade600);
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
+      padding: const EdgeInsets.all(16),
+      decoration: AppTheme.cardDecoration(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -172,26 +208,30 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(order.orderNumber,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.navy)),
               StatusBadge(order.status),
             ],
           ),
           const SizedBox(height: 4),
           Text(peso(order.total),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: AppTheme.navy)),
-          const SizedBox(height: 2),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.accent)),
+          const SizedBox(height: 4),
           Text(
             '${order.itemCount} items \u2022 ${order.fullName} \u2022 ${order.dateText}',
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            style: meta,
           ),
           if (order.assignedToName.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text('Delivery: ${order.assignedToName}',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+            Text('Delivery: ${order.assignedToName}', style: meta),
           ],
           if (order.isGcash) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Row(
               children: [
                 Icon(
@@ -209,7 +249,8 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
                       ? 'GCash \u2022 Payment verified'
                       : 'GCash \u2022 Awaiting verification',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
                     color: order.paymentVerified
                         ? Colors.green.shade700
                         : Colors.orange.shade800,
@@ -226,11 +267,14 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
                     size: 14, color: Colors.green.shade700),
                 const SizedBox(width: 4),
                 Text('Proof of delivery attached',
-                    style: TextStyle(fontSize: 12, color: Colors.green.shade700)),
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.green.shade700)),
               ],
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -238,11 +282,13 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
                 onPressed: () => _showDetails(order),
                 style: ElevatedButton.styleFrom(
                   // The app theme makes buttons full width, so override it here.
-                  minimumSize: const Size(0, 36),
+                  minimumSize: const Size(0, 40),
                   elevation: 0,
                   backgroundColor: AppTheme.softBlue,
                   foregroundColor: AppTheme.navy,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  textStyle: const TextStyle(
+                      fontSize: 13.5, fontWeight: FontWeight.w700),
                 ),
                 child: const Text('View Details'),
               ),
@@ -253,10 +299,12 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
                       ? _verifyPayment(order)
                       : _confirmAndAssign(order),
                   style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(0, 36),
+                    minimumSize: const Size(0, 40),
                     backgroundColor: AppTheme.navy,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    textStyle: const TextStyle(
+                        fontSize: 13.5, fontWeight: FontWeight.w700),
                   ),
                   child: Text(order.isGcash && !order.paymentVerified
                       ? 'Verify Payment'
@@ -375,7 +423,7 @@ class _OrderSheet extends StatelessWidget {
         padding: const EdgeInsets.only(top: 14, bottom: 6),
         child: Text(text,
             style: const TextStyle(
-                fontWeight: FontWeight.w700, color: AppTheme.navy)),
+                fontWeight: FontWeight.w800, color: AppTheme.navy)),
       );
 
   @override
@@ -392,7 +440,9 @@ class _OrderSheet extends StatelessWidget {
               children: [
                 Text('Order ${order.orderNumber}',
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700)),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.navy)),
                 StatusBadge(order.status),
               ],
             ),

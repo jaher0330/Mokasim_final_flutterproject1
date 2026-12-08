@@ -6,21 +6,22 @@ import '../../models/order_model.dart';
 import '../../services/order_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/format.dart';
+import '../../widgets/gradient_app_bar.dart';
 
 const _green = Color(0xFF2E9E5B);
 const _red = Color(0xFFD64545);
 const _orange = Color(0xFFE08A1E);
 const _blue = Color(0xFF4A6FD8);
 const _muted = Color(0xFF4A5170);
-const _bg = Color(0xFFF5F6FF);
+const _bg = Color(0xFFF7F7FF);
+const _chipBg = Color(0xFFE9EAF8);
 
+/// Avatar colors from the same navy / purple family as the rest of the app.
 const _avatarColors = [
+  Color(0xFF1B2559),
+  Color(0xFF7C5CE0),
   Color(0xFF4A6FD8),
-  Color(0xFF6B4FBF),
   Color(0xFF14877D),
-  Color(0xFFF08A24),
-  Color(0xFFD64545),
-  Color(0xFF2E9E5B),
 ];
 
 BoxDecoration _cardDeco() => BoxDecoration(
@@ -169,7 +170,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               const SizedBox(height: 18),
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF6F7FF),
+                  color: _bg,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
@@ -265,72 +266,32 @@ class _CustomersScreenState extends State<CustomersScreen> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark
+      value: SystemUiOverlayStyle.light
           .copyWith(statusBarColor: Colors.transparent),
       child: DefaultTabController(
         length: 2,
         child: Scaffold(
           backgroundColor: _bg,
-          body: Stack(
-            children: [
-              const Positioned.fill(
-                child: CustomPaint(painter: _BgPainter()),
-              ),
-              SafeArea(
-                child: Column(
-                  children: [
-                    _topBar(),
-                    Expanded(
-                      child: StreamBuilder<List<AppUser>>(
-                        stream: _users,
-                        builder: (context, userSnap) {
-                          if (userSnap.hasError) {
-                            return Center(
-                                child: Text('Error: ${userSnap.error}'));
-                          }
-                          if (!userSnap.hasData) {
-                            return const Center(
-                                child: CircularProgressIndicator());
-                          }
-                          return StreamBuilder<List<AppOrder>>(
-                            stream: _orders,
-                            builder: (context, orderSnap) {
-                              final orders =
-                                  orderSnap.data ?? const <AppOrder>[];
-                              return _body(userSnap.data!, orders);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          appBar: const GradientAppBar(title: 'Customers'),
+          body: StreamBuilder<List<AppUser>>(
+            stream: _users,
+            builder: (context, userSnap) {
+              if (userSnap.hasError) {
+                return Center(child: Text('Error: ${userSnap.error}'));
+              }
+              if (!userSnap.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return StreamBuilder<List<AppOrder>>(
+                stream: _orders,
+                builder: (context, orderSnap) {
+                  final orders = orderSnap.data ?? const <AppOrder>[];
+                  return _body(userSnap.data!, orders);
+                },
+              );
+            },
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _topBar() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 6, 16, 0),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: 'Back',
-            icon: const Icon(Icons.arrow_back_rounded,
-                color: AppTheme.navy, size: 26),
-            onPressed: () => Navigator.maybePop(context),
-          ),
-          const SizedBox(width: 2),
-          const Text('Customers',
-              style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.navy)),
-        ],
       ),
     );
   }
@@ -351,12 +312,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(summary,
                 style: const TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w500, color: _muted)),
+                    fontSize: 13, fontWeight: FontWeight.w600, color: _muted)),
           ),
         ),
 
@@ -379,13 +340,6 @@ class _CustomersScreenState extends State<CustomersScreen> {
             indicator: BoxDecoration(
               color: AppTheme.navy,
               borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.navy.withValues(alpha: 0.35),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
             indicatorSize: TabBarIndicatorSize.tab,
             dividerColor: Colors.transparent,
@@ -596,8 +550,8 @@ class _UserCard extends StatelessWidget {
                 Container(
                   width: 32,
                   height: 32,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F2FA),
+                  decoration: const BoxDecoration(
+                    color: _chipBg,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.chevron_right_rounded,
@@ -819,61 +773,4 @@ class _FadeSlideIn extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// Soft lavender background with waves at the bottom (same as the dashboard).
-class _BgPainter extends CustomPainter {
-  const _BgPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final rect = Offset.zero & size;
-
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFF9F9FF), Color(0xFFEEF0FF)],
-        ).createShader(rect),
-    );
-
-    final topBlob = Path()
-      ..moveTo(w * 0.55, 0)
-      ..cubicTo(w * 0.62, h * 0.04, w * 0.82, h * 0.03, w * 0.90, h * 0.07)
-      ..cubicTo(w * 0.96, h * 0.10, w * 0.99, h * 0.12, w, h * 0.13)
-      ..lineTo(w, 0)
-      ..close();
-    canvas.drawPath(
-      topBlob,
-      Paint()..color = const Color(0xFF6C7BE8).withValues(alpha: 0.10),
-    );
-
-    final wave1 = Path()
-      ..moveTo(0, h * 0.90)
-      ..cubicTo(w * 0.25, h * 0.84, w * 0.55, h * 0.96, w, h * 0.86)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      wave1,
-      Paint()..color = const Color(0xFF6C7BE8).withValues(alpha: 0.08),
-    );
-    final wave2 = Path()
-      ..moveTo(0, h * 0.95)
-      ..cubicTo(w * 0.30, h * 0.90, w * 0.65, h * 1.0, w, h * 0.93)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      wave2,
-      Paint()..color = const Color(0xFF6C7BE8).withValues(alpha: 0.07),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -35,8 +35,10 @@ const _orange = Color(0xFFE08A1E);
 const _blue = Color(0xFF4A6FD8);
 const _purple = Color(0xFF6B4FBF);
 const _amber = Color(0xFFF08A24);
-const _bg = Color(0xFFF5F6FF);
+const _bg = Color(0xFFF7F7FF);
+const _soft = Color(0xFFE9EAF8);
 const _muted = Color(0xFF4A5170);
+const _headerPurple = Color(0xFF7C5CE0);
 
 enum _Period { week, month, sixMonths }
 
@@ -120,225 +122,235 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     } else if (!ready) {
       body = const Center(child: CircularProgressIndicator());
     } else {
-      body = _content(_products!, _orders!, _customerJoined!, firstName);
+      body = _content(_products!, _orders!, _customerJoined!);
     }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark
+      value: SystemUiOverlayStyle.light
           .copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
         key: _scaffoldKey,
         backgroundColor: _bg,
         drawer: _drawer(),
-        body: Stack(
+        body: Column(
           children: [
-            const Positioned.fill(
-              child: CustomPaint(painter: _BgPainter()),
+            _header(
+              name: fullName,
+              email: email,
+              firstName: firstName,
+              pending: pending,
             ),
-            SafeArea(
-              child: Column(
-                children: [
-                  _topBar(name: fullName, email: email, pending: pending),
-                  Expanded(child: body),
-                ],
-              ),
-            ),
+            Expanded(child: body),
           ],
         ),
       ),
     );
   }
 
-  // ---------- Top bar ----------
+  // ---------- Header ----------
 
-  Widget _topBar({
+  Widget _header({
     required String name,
     required String email,
+    required String firstName,
     required int pending,
   }) {
+    final top = MediaQuery.of(context).padding.top;
     final initial = name.isEmpty ? 'A' : name[0].toUpperCase();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 16, 0),
-      child: Row(
+
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppTheme.navy, _headerPurple],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      child: Stack(
         children: [
-          IconButton(
-            tooltip: 'Menu',
-            icon:
-                const Icon(Icons.menu_rounded, color: AppTheme.navy, size: 28),
-            onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-          ),
-          Container(
-            width: 1,
-            height: 30,
-            margin: const EdgeInsets.symmetric(horizontal: 8),
-            color: Colors.grey.shade300,
-          ),
-          const Icon(Icons.checkroom, color: AppTheme.navy, size: 32),
-          const SizedBox(width: 8),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('StyleNest',
-                  style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.navy,
-                      height: 1.1)),
-              Text('\u2014 CLOTHING \u2014',
-                  style: TextStyle(
-                      fontSize: 8,
-                      letterSpacing: 2,
-                      fontWeight: FontWeight.w600,
-                      color: _muted)),
-            ],
-          ),
-          const Spacer(),
-          Stack(
-            children: [
-              IconButton(
-                tooltip: 'Orders',
-                icon: const Icon(Icons.notifications_none_rounded,
-                    color: AppTheme.navy, size: 28),
-                onPressed: () => _go(const ManageOrdersScreen()),
-              ),
-              if (pending > 0)
-                Positioned(
-                  right: 11,
-                  top: 11,
-                  child: Container(
-                    width: 11,
-                    height: 11,
-                    decoration: BoxDecoration(
-                      color: _red,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1.5),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(width: 4),
-          PopupMenuButton<String>(
-            tooltip: 'Account',
-            offset: const Offset(0, 48),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            onSelected: (v) {
-              if (v == 'logout') AuthService().logout();
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem<String>(
-                enabled: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(name.isEmpty ? 'Admin' : name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.navy)),
-                    if (email.isNotEmpty)
-                      Text(email,
-                          style: const TextStyle(fontSize: 12, color: _muted)),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              const PopupMenuItem<String>(
-                value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(Icons.logout, size: 18),
-                    SizedBox(width: 10),
-                    Text('Logout'),
-                  ],
-                ),
-              ),
-            ],
-            child: Container(
-              width: 42,
-              height: 42,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppTheme.navy,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.navy.withValues(alpha: 0.25),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Text(initial,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700)),
+          Positioned(
+            right: -24,
+            top: -34,
+            child: CircleAvatar(
+              radius: 74,
+              backgroundColor: Colors.white.withValues(alpha: 0.07),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  // ---------- Content ----------
-
-  Widget _welcome(String firstName, DateTime now) {
-    final w = MediaQuery.of(context).size.width;
-    return SizedBox(
-      height: 200,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Positioned(right: -16, top: 0, child: _RackArt()),
-          Align(
-            alignment: Alignment.topLeft,
+          Positioned(
+            left: -30,
+            bottom: -50,
+            child: CircleAvatar(
+              radius: 60,
+              backgroundColor: Colors.white.withValues(alpha: 0.05),
+            ),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            top: top + 60,
+            width: 150,
+            child: const FittedBox(
+              fit: BoxFit.fitHeight,
+              alignment: Alignment.bottomRight,
+              child: _RackArt(),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(8, top + 6, 16, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 8),
-                Text('Welcome back,\n$firstName!',
-                    style: const TextStyle(
-                        fontSize: 30,
-                        height: 1.12,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.navy)),
-                const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: w * 0.52),
-                  child: const Text(
-                    'Here\u2019s what\u2019s happening with your store today.',
-                    style: TextStyle(fontSize: 13.5, color: _muted),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.navy.withValues(alpha: 0.06),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Menu',
+                      icon: const Icon(Icons.menu_rounded,
+                          color: Colors.white, size: 28),
+                      onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                    ),
+                    const SizedBox(width: 2),
+                    const Icon(Icons.checkroom, color: Colors.white, size: 28),
+                    const SizedBox(width: 8),
+                    const Text('StyleNest',
+                        style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white)),
+                    const Spacer(),
+                    Stack(
+                      children: [
+                        IconButton(
+                          tooltip: 'Orders',
+                          icon: const Icon(Icons.notifications_none_rounded,
+                              color: Colors.white, size: 28),
+                          onPressed: () => _go(const ManageOrdersScreen()),
+                        ),
+                        if (pending > 0)
+                          Positioned(
+                            right: 11,
+                            top: 11,
+                            child: Container(
+                              width: 11,
+                              height: 11,
+                              decoration: BoxDecoration(
+                                color: _red,
+                                shape: BoxShape.circle,
+                                border:
+                                    Border.all(color: Colors.white, width: 1.5),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(width: 4),
+                    PopupMenuButton<String>(
+                      tooltip: 'Account',
+                      offset: const Offset(0, 48),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                      onSelected: (v) {
+                        if (v == 'logout') AuthService().logout();
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem<String>(
+                          enabled: false,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(name.isEmpty ? 'Admin' : name,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.navy)),
+                              if (email.isNotEmpty)
+                                Text(email,
+                                    style: const TextStyle(
+                                        fontSize: 12, color: _muted)),
+                            ],
+                          ),
+                        ),
+                        const PopupMenuDivider(),
+                        const PopupMenuItem<String>(
+                          value: 'logout',
+                          child: Row(
+                            children: [
+                              Icon(Icons.logout, size: 18),
+                              SizedBox(width: 10),
+                              Text('Logout'),
+                            ],
+                          ),
+                        ),
+                      ],
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.18),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Text(initial,
+                            style: const TextStyle(
+                                color: AppTheme.navy,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800)),
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, right: 126),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.calendar_month_outlined,
-                          size: 20, color: AppTheme.navy),
-                      const SizedBox(width: 8),
-                      Text(shortDate(now),
+                      Text('Welcome back,\n$firstName!',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.navy)),
+                              height: 1.15,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white)),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Here\u2019s what\u2019s happening with your store today.',
+                        style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.white.withValues(alpha: 0.8)),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.calendar_month_outlined,
+                                size: 16, color: Colors.white),
+                            const SizedBox(width: 6),
+                            Text(shortDate(DateTime.now()),
+                                style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white)),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -350,18 +362,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
   }
 
+  // ---------- Content ----------
+
   Widget _content(
     List<Product> products,
     List<AppOrder> orders,
     List<DateTime?> customerJoined,
-    String firstName,
   ) {
     final now = DateTime.now();
     final monthStart = DateTime(now.year, now.month, 1);
-    final nextMonthStart = DateTime(now.year, now.month + 1, 1);
     final lastMonthStart = DateTime(now.year, now.month - 1, 1);
 
-    final salesThisMonth = _sumBetween(orders, monthStart, nextMonthStart);
+    final salesThisMonth =
+        _sumBetween(orders, monthStart, DateTime(now.year, now.month + 1, 1));
     final salesLastMonth = _sumBetween(orders, lastMonthStart, monthStart);
     final pending = orders.where((o) => o.status == 'Pending').length;
     final outOfStock = products.where((p) => p.stock <= 0).length;
@@ -395,10 +408,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final recent = orders.take(5).toList(); // orders are already newest first
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
       children: [
-        _welcome(firstName, now),
-        const SizedBox(height: 14),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -593,31 +604,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFF4F4FF), Color(0xFFE6E8FF)],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.navy.withValues(alpha: 0.06),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
+      decoration: _cardDeco(),
       child: Row(
         children: [
           Container(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(
-              color: Color(0xFFDADDFB),
+            decoration: BoxDecoration(
+              color: _headerPurple.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.lightbulb_outline_rounded,
-                color: _purple, size: 26),
+                color: _headerPurple, size: 26),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -678,7 +676,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         final start = DateTime(now.year, now.month - 5 + i, 1);
         final next = DateTime(now.year, now.month - 4 + i, 1);
         final inBucket = orders
-            .where((o) => !o.createdAt.isBefore(start) && o.createdAt.isBefore(next))
+            .where((o) =>
+                !o.createdAt.isBefore(start) && o.createdAt.isBefore(next))
             .toList();
         buckets.add(_Bucket(
           axisLabel: _months[start.month - 1],
@@ -699,7 +698,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             DateTime(today.year, today.month, today.day - (days - 1) + i);
         final next = DateTime(start.year, start.month, start.day + 1);
         final inBucket = orders
-            .where((o) => !o.createdAt.isBefore(start) && o.createdAt.isBefore(next))
+            .where((o) =>
+                !o.createdAt.isBefore(start) && o.createdAt.isBefore(next))
             .toList();
         buckets.add(_Bucket(
           axisLabel: period == _Period.week
@@ -731,7 +731,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           DateTime(today.year, today.month, today.day - (days - 1) + i);
       final next = DateTime(start.year, start.month, start.day + 1);
       final inDay = orders
-          .where((o) => !o.createdAt.isBefore(start) && o.createdAt.isBefore(next))
+          .where((o) =>
+              !o.createdAt.isBefore(start) && o.createdAt.isBefore(next))
           .toList();
       return count
           ? inDay.length.toDouble()
@@ -761,7 +762,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         final cur = map[key];
         map[key] = _TopProduct(
           name: i.name,
-          imageUrl: cur?.imageUrl.isNotEmpty == true ? cur!.imageUrl : i.imageUrl,
+          imageUrl:
+              cur?.imageUrl.isNotEmpty == true ? cur!.imageUrl : i.imageUrl,
           quantity: (cur?.quantity ?? 0) + i.quantity,
           revenue: (cur?.revenue ?? 0) + i.total,
         );
@@ -893,61 +895,72 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return Drawer(
       backgroundColor: AppTheme.navy,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 20, 20, 24),
-              child: Row(
-                children: [
-                  Icon(Icons.checkroom, color: Colors.white, size: 32),
-                  SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('StyleNest',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700)),
-                      Text('Admin',
-                          style:
-                              TextStyle(color: Colors.white70, fontSize: 12)),
-                    ],
-                  ),
-                ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(
+                20, MediaQuery.of(context).padding.top + 24, 20, 24),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppTheme.navy, _headerPurple],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
+              borderRadius:
+                  const BorderRadius.only(bottomRight: Radius.circular(28)),
             ),
-            // Scrollable, so every menu item stays reachable on small screens.
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
-                  item(Icons.dashboard_outlined, 'Dashboard',
-                      () => Navigator.pop(context)),
-                  item(Icons.people_outline, 'Customers',
-                      () => open(const CustomersScreen())),
-                  item(Icons.inventory_2_outlined, 'Products',
-                      () => open(const ManageProductsScreen())),
-                  item(Icons.category_outlined, 'Categories',
-                      () => open(const CategoriesScreen())),
-                  item(Icons.receipt_long_outlined, 'Orders',
-                      () => open(const ManageOrdersScreen())),
-                  item(Icons.warehouse_outlined, 'Inventory',
-                      () => open(const InventoryScreen())),
-                  item(Icons.bar_chart_outlined, 'Sales Reports',
-                      () => open(const SalesReportScreen())),
-                ],
-              ),
+            child: const Row(
+              children: [
+                Icon(Icons.checkroom, color: Colors.white, size: 32),
+                SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('StyleNest',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700)),
+                    Text('Admin',
+                        style: TextStyle(color: Colors.white70, fontSize: 12)),
+                  ],
+                ),
+              ],
             ),
-            item(Icons.logout, 'Logout', () {
+          ),
+          const SizedBox(height: 8),
+          // Scrollable, so every menu item stays reachable on small screens.
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                item(Icons.dashboard_outlined, 'Dashboard',
+                    () => Navigator.pop(context)),
+                item(Icons.people_outline, 'Customers',
+                    () => open(const CustomersScreen())),
+                item(Icons.inventory_2_outlined, 'Products',
+                    () => open(const ManageProductsScreen())),
+                item(Icons.category_outlined, 'Categories',
+                    () => open(const CategoriesScreen())),
+                item(Icons.receipt_long_outlined, 'Orders',
+                    () => open(const ManageOrdersScreen())),
+                item(Icons.warehouse_outlined, 'Inventory',
+                    () => open(const InventoryScreen())),
+                item(Icons.bar_chart_outlined, 'Sales Reports',
+                    () => open(const SalesReportScreen())),
+              ],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: item(Icons.logout, 'Logout', () {
               Navigator.pop(context);
               AuthService().logout();
             }),
-            const SizedBox(height: 8),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1358,7 +1371,7 @@ class _Thumb extends StatelessWidget {
       child: Container(
         width: 44,
         height: 44,
-        color: AppTheme.softBlue,
+        color: _soft,
         child: url.isEmpty
             ? const Icon(Icons.image_not_supported_outlined, size: 20)
             : CachedNetworkImage(
@@ -1442,216 +1455,6 @@ class _StatusBreakdown extends StatelessWidget {
   }
 }
 
-// ---------- Background and header art ----------
-
-/// Soft lavender background with blobs and waves.
-class _BgPainter extends CustomPainter {
-  const _BgPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final rect = Offset.zero & size;
-
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFF9F9FF), Color(0xFFEEF0FF)],
-        ).createShader(rect),
-    );
-
-    // Blob behind the header art (top right)
-    final topBlob = Path()
-      ..moveTo(w * 0.50, 0)
-      ..cubicTo(w * 0.56, h * 0.05, w * 0.78, h * 0.04, w * 0.86, h * 0.10)
-      ..cubicTo(w * 0.95, h * 0.15, w * 0.98, h * 0.18, w, h * 0.20)
-      ..lineTo(w, 0)
-      ..close();
-    canvas.drawPath(
-      topBlob,
-      Paint()..color = const Color(0xFF6C7BE8).withValues(alpha: 0.10),
-    );
-
-    // Waves at the bottom
-    final wave1 = Path()
-      ..moveTo(0, h * 0.90)
-      ..cubicTo(w * 0.25, h * 0.84, w * 0.55, h * 0.96, w, h * 0.86)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      wave1,
-      Paint()..color = const Color(0xFF6C7BE8).withValues(alpha: 0.08),
-    );
-    final wave2 = Path()
-      ..moveTo(0, h * 0.95)
-      ..cubicTo(w * 0.30, h * 0.90, w * 0.65, h * 1.0, w, h * 0.93)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      wave2,
-      Paint()..color = const Color(0xFF6C7BE8).withValues(alpha: 0.07),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Clothing rack illustration inside a soft blob shape.
-class _RackArt extends StatelessWidget {
-  const _RackArt();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 182,
-      height: 200,
-      child: ClipPath(
-        clipper: _BlobClipper(),
-        child: const CustomPaint(painter: _RackPainter()),
-      ),
-    );
-  }
-}
-
-class _BlobClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size s) {
-    final w = s.width;
-    final h = s.height;
-    return Path()
-      ..moveTo(w * 0.30, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w, h * 0.86)
-      ..cubicTo(w * 0.72, h * 0.98, w * 0.36, h * 0.96, w * 0.14, h * 0.74)
-      ..cubicTo(w * -0.02, h * 0.56, w * 0.10, h * 0.36, w * 0.10, h * 0.22)
-      ..cubicTo(w * 0.10, h * 0.08, w * 0.22, h * 0.04, w * 0.30, 0)
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-
-class _RackPainter extends CustomPainter {
-  const _RackPainter();
-
-  // x position (fraction of width), garment color, garment length
-  static const _items = <(double, int, double)>[
-    (0.06, 0xFFD9C4A7, 118.0),
-    (0.20, 0xFFEDE6DA, 132.0),
-    (0.34, 0xFFFFFFFF, 126.0),
-    (0.50, 0xFF3B3F4E, 140.0),
-    (0.66, 0xFF232845, 134.0),
-    (0.82, 0xFF4A4F60, 128.0),
-    (0.96, 0xFFCDB89B, 120.0),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF3F1EC), Color(0xFFDAD7EE)],
-        ).createShader(rect),
-    );
-
-    double railY(double x) => 46 - 26 * (x / size.width);
-
-    // Rail
-    canvas.drawLine(
-      Offset(0, railY(0)),
-      Offset(size.width, railY(size.width)),
-      Paint()
-        ..color = const Color(0xFF2A2D3A)
-        ..strokeWidth = 3.5
-        ..strokeCap = StrokeCap.round,
-    );
-
-    for (final it in _items) {
-      final x = size.width * it.$1;
-      final y = railY(x);
-      _hanger(canvas, x, y);
-      _jacket(canvas, x, y + 16, Color(it.$2), it.$3);
-    }
-
-    // Fade the bottom into the background
-    final fade = Rect.fromLTWH(0, size.height * 0.62, size.width, size.height * 0.38);
-    canvas.drawRect(
-      fade,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x00E4E2F3), Color(0xFFE4E2F3)],
-        ).createShader(fade),
-    );
-  }
-
-  void _hanger(Canvas c, double x, double y) {
-    final p = Paint()
-      ..color = const Color(0xFF2A2D3A)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
-    c.drawLine(Offset(x, y), Offset(x, y + 8), p);
-    c.drawPath(
-      Path()
-        ..moveTo(x - 20, y + 20)
-        ..lineTo(x, y + 8)
-        ..lineTo(x + 20, y + 20),
-      p,
-    );
-  }
-
-  void _jacket(Canvas c, double x, double top, Color color, double len) {
-    const half = 24.0;
-    final body = Path()
-      ..moveTo(x - half - 4, top + 12)
-      ..quadraticBezierTo(x - 10, top + 2, x, top)
-      ..quadraticBezierTo(x + 10, top + 2, x + half + 4, top + 12)
-      ..lineTo(x + half + 1, top + len)
-      ..lineTo(x - half - 1, top + len)
-      ..close();
-    c.drawPath(body, Paint()..color = color);
-
-    // Shade the right half
-    c.save();
-    c.clipPath(body);
-    c.drawRect(
-      Rect.fromLTWH(x, top, half + 6, len),
-      Paint()..color = Colors.black.withValues(alpha: 0.08),
-    );
-    c.restore();
-
-    final line = Paint()
-      ..color = Colors.black.withValues(alpha: 0.16)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    c.drawPath(
-      Path()
-        ..moveTo(x - 9, top + 2)
-        ..lineTo(x, top + 26)
-        ..lineTo(x + 9, top + 2),
-      line,
-    );
-    c.drawLine(Offset(x, top + 26), Offset(x, top + len), line);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
 // ---------- Sales chart ----------
 
 /// Smooth area chart. Tap or drag to see the value of a day or month.
@@ -1683,7 +1486,8 @@ class _SalesChartState extends State<_SalesChart> {
 
   void _select(double dx, double width) {
     final n = widget.buckets.length;
-    final chartWidth = width - _SalesChartPainter.left - _SalesChartPainter.right;
+    final chartWidth =
+        width - _SalesChartPainter.left - _SalesChartPainter.right;
     final rel = ((dx - _SalesChartPainter.left) / chartWidth).clamp(0.0, 1.0);
     setState(() => _selected = (rel * (n - 1)).round());
   }
@@ -1751,7 +1555,8 @@ class _SalesChartPainter extends CustomPainter {
     return '\u20B1${v.toStringAsFixed(0)}';
   }
 
-  TextPainter _text(String text, {Color? color, double size = 10, bool bold = false}) {
+  TextPainter _text(String text,
+      {Color? color, double size = 10, bool bold = false}) {
     return TextPainter(
       text: TextSpan(
         text: text,
@@ -1787,7 +1592,8 @@ class _SalesChartPainter extends CustomPainter {
       ..strokeWidth = 1;
     for (var i = 0; i < n; i++) {
       if (buckets[i].showLabel) {
-        canvas.drawLine(Offset(pts[i].dx, top), Offset(pts[i].dx, top + h), vGrid);
+        canvas.drawLine(
+            Offset(pts[i].dx, top), Offset(pts[i].dx, top + h), vGrid);
       }
     }
 
@@ -1930,4 +1736,157 @@ class _SalesChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SalesChartPainter old) =>
       old.buckets != buckets || old.selected != selected;
+}
+
+
+// ---------- Header art ----------
+
+/// Clothing rack illustration inside a soft blob shape.
+class _RackArt extends StatelessWidget {
+  const _RackArt();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 182,
+      height: 200,
+      child: ClipPath(
+        clipper: _BlobClipper(),
+        child: const CustomPaint(painter: _RackPainter()),
+      ),
+    );
+  }
+}
+
+class _BlobClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size s) {
+    final w = s.width;
+    final h = s.height;
+    return Path()
+      ..moveTo(w * 0.30, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w, h * 0.86)
+      ..cubicTo(w * 0.72, h * 0.98, w * 0.36, h * 0.96, w * 0.14, h * 0.74)
+      ..cubicTo(w * -0.02, h * 0.56, w * 0.10, h * 0.36, w * 0.10, h * 0.22)
+      ..cubicTo(w * 0.10, h * 0.08, w * 0.22, h * 0.04, w * 0.30, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+class _RackPainter extends CustomPainter {
+  const _RackPainter();
+
+  // x position (fraction of width), garment color, garment length
+  static const _items = <(double, int, double)>[
+    (0.06, 0xFFD9C4A7, 118.0),
+    (0.20, 0xFFEDE6DA, 132.0),
+    (0.34, 0xFFFFFFFF, 126.0),
+    (0.50, 0xFF3B3F4E, 140.0),
+    (0.66, 0xFF232845, 134.0),
+    (0.82, 0xFF4A4F60, 128.0),
+    (0.96, 0xFFCDB89B, 120.0),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF3F1EC), Color(0xFFDAD7EE)],
+        ).createShader(rect),
+    );
+
+    double railY(double x) => 46 - 26 * (x / size.width);
+
+    // Rail
+    canvas.drawLine(
+      Offset(0, railY(0)),
+      Offset(size.width, railY(size.width)),
+      Paint()
+        ..color = const Color(0xFF2A2D3A)
+        ..strokeWidth = 3.5
+        ..strokeCap = StrokeCap.round,
+    );
+
+    for (final it in _items) {
+      final x = size.width * it.$1;
+      final y = railY(x);
+      _hanger(canvas, x, y);
+      _jacket(canvas, x, y + 16, Color(it.$2), it.$3);
+    }
+
+    // Fade the bottom into the soft background
+    final fade =
+        Rect.fromLTWH(0, size.height * 0.62, size.width, size.height * 0.38);
+    canvas.drawRect(
+      fade,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x00E4E2F3), Color(0xFFE4E2F3)],
+        ).createShader(fade),
+    );
+  }
+
+  void _hanger(Canvas c, double x, double y) {
+    final p = Paint()
+      ..color = const Color(0xFF2A2D3A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(Offset(x, y), Offset(x, y + 8), p);
+    c.drawPath(
+      Path()
+        ..moveTo(x - 20, y + 20)
+        ..lineTo(x, y + 8)
+        ..lineTo(x + 20, y + 20),
+      p,
+    );
+  }
+
+  void _jacket(Canvas c, double x, double top, Color color, double len) {
+    const half = 24.0;
+    final body = Path()
+      ..moveTo(x - half - 4, top + 12)
+      ..quadraticBezierTo(x - 10, top + 2, x, top)
+      ..quadraticBezierTo(x + 10, top + 2, x + half + 4, top + 12)
+      ..lineTo(x + half + 1, top + len)
+      ..lineTo(x - half - 1, top + len)
+      ..close();
+    c.drawPath(body, Paint()..color = color);
+
+    // Shade the right half
+    c.save();
+    c.clipPath(body);
+    c.drawRect(
+      Rect.fromLTWH(x, top, half + 6, len),
+      Paint()..color = Colors.black.withValues(alpha: 0.08),
+    );
+    c.restore();
+
+    final line = Paint()
+      ..color = Colors.black.withValues(alpha: 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    c.drawPath(
+      Path()
+        ..moveTo(x - 9, top + 2)
+        ..lineTo(x, top + 26)
+        ..lineTo(x + 9, top + 2),
+      line,
+    );
+    c.drawLine(Offset(x, top + 26), Offset(x, top + len), line);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
