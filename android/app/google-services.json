@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "192665368552",
+    "project_id": "stylenest-clothing",
+    "storage_bucket": "stylenest-clothing.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:192665368552:android:7ca4e2d4fe78793241965d",
+        "android_client_info": {
+          "package_name": "com.example.stylenest_clothing_final"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "192665368552-1r1r9ths10ikfrs96h1ru8i6inknbqd5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCW4CWFGDmRAzAUcDX9UQpLz68V-cMg6XQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "192665368552-1r1r9ths10ikfrs96h1ru8i6inknbqd5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
