@@ -168,6 +168,44 @@ class _DeliveryHomeScreenState extends State<DeliveryHomeScreen>
     );
   }
 
+  /// The delivery rider photo (assets/delivery_rider.png). It fades into the
+  /// header on the left and at the top. If the photo is missing, the drawn
+  /// skyline and rider are shown instead.
+  Widget _riderArt() {
+    return IgnorePointer(
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Colors.transparent, Colors.black],
+          stops: [0, 0.4],
+        ).createShader(rect),
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.transparent, Colors.black],
+            stops: [0, 0.35],
+          ).createShader(rect),
+          child: Image.asset(
+            'assets/delivery_rider.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.bottomRight,
+            errorBuilder: (_, error, _) {
+              debugPrint('assets/delivery_rider.png failed to load: $error');
+              return CustomPaint(
+                size: const Size(210, 112),
+                painter: _HeaderArtPainter(),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _header({
     required String firstName,
     required String initial,
@@ -288,20 +326,18 @@ class _DeliveryHomeScreenState extends State<DeliveryHomeScreen>
                       ],
                     ),
                     const SizedBox(height: 6),
-                    // Greeting + avatar, with the skyline and rider behind
+                    // Greeting + avatar, with the rider photo behind
                     SizedBox(
                       height: 120,
                       child: Stack(
+                        clipBehavior: Clip.none,
                         children: [
                           Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: IgnorePointer(
-                              child: CustomPaint(
-                                size: const Size(210, 112),
-                                painter: _HeaderArtPainter(),
-                              ),
-                            ),
+                            right: -16,
+                            bottom: -14,
+                            width: 170,
+                            height: 192,
+                            child: _riderArt(),
                           ),
                           Positioned.fill(
                             child: Row(
@@ -671,7 +707,8 @@ class _BodyWavesPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Night skyline + delivery rider on a scooter, drawn in the header.
+/// Night skyline + delivery rider on a scooter, drawn in code. Only used when
+/// the rider photo cannot be loaded.
 class _HeaderArtPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {

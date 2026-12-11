@@ -1741,7 +1741,7 @@ class _SalesChartPainter extends CustomPainter {
 
 // ---------- Header art ----------
 
-/// Clothing rack illustration inside a soft blob shape.
+/// Clothes photo (assets/hanger.jpg) inside a soft blob shape.
 class _RackArt extends StatelessWidget {
   const _RackArt();
 
@@ -1752,7 +1752,16 @@ class _RackArt extends StatelessWidget {
       height: 200,
       child: ClipPath(
         clipper: _BlobClipper(),
-        child: const CustomPaint(painter: _RackPainter()),
+        child: Image.asset(
+          'assets/hanger.jpg',
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
+          // If the photo is missing, the drawn rack is shown instead.
+          errorBuilder: (_, error, _) {
+            debugPrint('assets/hanger.jpg failed to load: $error');
+            return const CustomPaint(painter: _RackPainter());
+          },
+        ),
       ),
     );
   }
